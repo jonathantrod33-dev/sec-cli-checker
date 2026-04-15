@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 import click
 import json
 from rich.console import Console
@@ -9,15 +10,15 @@ console = Console()
 
 @click.command()
 @click.argument("url")
-@click.option("--json", "as_json", is_flag=True, help="Salida en formato JSON (integraciÃ³n con SIEMs/scripts).")
-@click.option("--md", "as_md", is_flag=True, help="Salida en formato Markdown (reportes, Jira, GitLab).")
-@click.option("-o", "--output", type=click.Path(), help="Guarda el resultado en un archivo.")
+@click.option("--json", "as_json", is_flag=True, help="Output in JSON format (for SIEMs/scripts integration).")
+@click.option("--md", "as_md", is_flag=True, help="Output in Markdown format (for reports, Jira, GitLab).")
+@click.option("-o", "--output", type=click.Path(), help="Save the result to a file.")
 def cli(url, as_json, as_md, output):
-    """CLI profesional para auditar headers de seguridad HTTP."""
+    """Professional CLI to audit HTTP security headers."""
     result = check_security_headers(url)
 
     if "error" in result:
-        console.print(f"[bold red]âŒ Error:[/bold red] {result['error']}")
+        console.print(f"[bold red]Error:[/bold red] {result['error']}")
         raise click.Abort()
 
     if as_json:
@@ -31,34 +32,34 @@ def cli(url, as_json, as_md, output):
     if output:
         with open(output, "w", encoding="utf-8") as f:
             f.write(content)
-        console.print(f"í²¾ Reporte guardado en: {output}")
+        console.print(f"Report saved to: {output}")
     else:
         console.print(Markdown(content) if as_md else content)
 
 def _to_markdown(r: dict) -> str:
     lines = [
-        f"# í´ Reporte de Seguridad HTTP",
+        f"# Security Header Report",
         f"- **URL:** {r['url']}",
         f"- **Status:** {r['status_code']}",
-        f"- **Latencia:** {r['response_time_ms']} ms",
-        "## âœ… Headers presentes"
+        f"- **Latency:** {r['response_time_ms']} ms",
+        "## Present headers"
     ]
     for h in r["secure_headers_present"]:
         lines.append(f"- {h.replace('âœ… ', '')}")
-    lines.append("\n## âŒ Headers faltantes")
+    lines.append("\n## Missing headers")
     for h in r["missing_headers"]:
         lines.append(f"- {h.replace('âŒ ', '')}")
     return "\n".join(lines)
 
 def _print_terminal(r: dict):
     console.print(Panel.fit(
-        f"[bold cyan]í¼ {r['url']}[/bold cyan]\ní³Š Status: {r['status_code']} | â±ï¸ {r['response_time_ms']} ms",
+        f"[bold cyan]{r['url']}[/bold cyan]\nStatus: {r['status_code']} | Latency: {r['response_time_ms']} ms",
         border_style="blue", padding=(1, 2)
     ))
-    console.print("\n[bold green]âœ… Headers presentes:[/bold green]")
+    console.print("\n[bold green]Present headers:[/bold green]")
     for h in r["secure_headers_present"]:
         console.print(f"  {h}")
-    console.print("\n[bold red]âŒ Headers faltantes:[/bold red]")
+    console.print("\n[bold red]Missing headers:[/bold red]")
     for h in r["missing_headers"]:
         console.print(f"  {h}")
 
